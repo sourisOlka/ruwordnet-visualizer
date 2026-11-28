@@ -1,19 +1,19 @@
 import type { NextConfig } from "next";
 
+const repoName = '/ruwordnet-visualizer';
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  serverExternalPackages: ['node:sqlite'],
-  outputFileTracingIncludes: {
-    '/api/wordnet': [
-      './data/wordnet_ru.db',
-      './node_modules/az/dicts/**/*',
-    ],
+  output: 'export',
+  basePath: repoName,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: repoName,
+  },
+  images: {
+    unoptimized: true,
   },
   experimental: {
     agentFeedback: false,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { WordToken } from './types';
 import { WordDetailsCard } from './WordDetailsCard';
+import { MorphAnalyzer } from './MorphAnalyzer';
+import { WordNetJsonService } from './WordNetJsonService';
 
 const WordNetEditor = dynamic(
   () => import('./WordNetEditor').then((mod) => mod.WordNetEditor),
@@ -35,21 +37,19 @@ export function WordNetAnalyzer() {
       setError('');
 
       try {
-        const response = await fetch('/api/wordnet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: trimmed }),
-        });
+        // 1. Разбираем текст на леммы и части речи в браузере
+        const analysisResult = await MorphAnalyzer.analyzeText(trimmed);
 
-        const json = await response.json();
+        // 2. Ищем синсеты в локальных JSON-шардах из public/wordnet-data/
+        const enrichedTokens = await WordNetJsonService.enrichTokens(
+          analysisResult.tokens,
+          analysisResult.uniqueLemmas
+        );
 
-        if (json.success) {
-          setTokens(json.data);
-        } else {
-          setError(json.error || 'Ошибка при разборе');
-        }
-      } catch {
-        setError('Не удалось подключиться к серверу');
+        setTokens(enrichedTokens);
+      } catch (err) {
+        console.error(err);
+        setError('Ошибка при разборе текста или загрузке словарей');
       } finally {
         setLoading(false);
       }

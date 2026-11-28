@@ -4,8 +4,8 @@
   "private": true,
   "author": "Gorobets OA",
   "scripts": {
-    "dev": "node --experimental-sqlite ./node_modules/next/dist/bin/next dev",
-    "build": "node --experimental-sqlite ./node_modules/next/dist/bin/next build",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
