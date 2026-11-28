@@ -90,7 +90,7 @@ export const WordNetHighlightExtension = Extension.create<{
           decorations(state) {
             return this.getState(state);
           },
-          handleClick(_view, _pos, event) {
+          /*handleClick(_view, _pos, event) {
             const target = event.target as HTMLElement | null;
             const cleanWord = target?.getAttribute('data-word-clean');
             if (!cleanWord) return false;
@@ -105,6 +105,45 @@ export const WordNetHighlightExtension = Extension.create<{
               return true;
             }
             return false;
+          },*/
+          handleDOMEvents: {
+            click(_view, event) {
+              const target = event.target as HTMLElement | null;
+              const wordEl = target?.closest('[data-word-clean]') as HTMLElement | null;
+              const cleanWord = wordEl?.getAttribute('data-word-clean');
+              if (!cleanWord) return false;
+
+              const found = tokensRef.current.find((t) => {
+                const c = extractWord(t.text);
+                return c === cleanWord && t.entries && t.entries.length > 0;
+              });
+
+              if (found) {
+                onSelectToken(found);
+                return true;
+              }
+              return false;
+            },
+            touchend(_view, event) {
+              const selection = window.getSelection();
+              if (selection && selection.toString().length > 0) return false;
+
+              const target = event.target as HTMLElement | null;
+              const wordEl = target?.closest('[data-word-clean]') as HTMLElement | null;
+              const cleanWord = wordEl?.getAttribute('data-word-clean');
+              if (!cleanWord) return false;
+
+              const found = tokensRef.current.find((t) => {
+                const c = extractWord(t.text);
+                return c === cleanWord && t.entries && t.entries.length > 0;
+              });
+
+              if (found) {
+                onSelectToken(found);
+                return true;
+              }
+              return false;
+            },
           },
         },
       }),
