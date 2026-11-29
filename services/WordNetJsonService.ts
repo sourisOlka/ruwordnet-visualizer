@@ -59,7 +59,8 @@ export class WordNetJsonService {
   }
 
   /** Вычисляет имя файла по первым 1-2 символам леммы */
-  private static getShardKey(lemma: string): string | null {
+  private static getShardKey(lemma?: string): string | null {
+    if (!lemma || typeof lemma !== 'string') return null;
     const clean = lemma.toLowerCase().trim();
     if (!clean) return null;
     if (clean.length === 1) return `${clean.charCodeAt(0)}`;
@@ -102,7 +103,7 @@ export class WordNetJsonService {
   ): Promise<WordToken[]> {
     // 1. Собираем список уникальных JSON-файлов (шардов)
     const neededShardKeys = new Set<string>();
-    for (const lemma of uniqueLemmas) {
+    for (const lemma of uniqueLemmas || []) {
       const key = this.getShardKey(lemma);
       if (key) {
         neededShardKeys.add(key);
@@ -110,7 +111,6 @@ export class WordNetJsonService {
     }
 
     // 2. Параллельно скачиваем все нужные JSON-файлы и складываем в локальную карту для текущего текста
-    // (чтобы даже если в одном огромном тексте > 50 разных букв, кэш не вытеснил их прямо во время обработки)
     const loadedShards = new Map<string, ShardData | null>();
     if (neededShardKeys.size > 0) {
       await Promise.all(
@@ -133,8 +133,11 @@ export class WordNetJsonService {
 
       const matchedSynsetsMap = new Map<number, SynsetItem>();
 
-      for (const variant of token.variants) {
-        const cleanLemma = variant.lemma.toLowerCase();
+      for (const variant of token.variants || []) {
+        // Защита от пустой или некорректной леммы
+        if (!variant?.lemma || typeof variant.lemma !== 'string') continue;
+
+        const cleanLemma = variant.lemma.toLowerCase().trim();
         const shardKey = this.getShardKey(cleanLemma);
         if (!shardKey) continue;
 

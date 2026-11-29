@@ -1,4 +1,4 @@
-import { WordNetAnalyzer } from '@/components/wordnet/WordNetAnalyzer';
+import { WordNetAnalyzer } from '@/components/WordNetAnalyzer';
 
 export default function Home() {
   return (

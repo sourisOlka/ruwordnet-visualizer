@@ -2,7 +2,7 @@ import { MutableRefObject } from 'react';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { WordToken } from './types';
+import { WordToken } from '@/types/types';
 
 export const wordHighlightPluginKey = new PluginKey('wordnetHighlight');
 

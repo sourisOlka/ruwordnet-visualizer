@@ -1,6 +1,6 @@
 'use client';
 
-import { WordToken } from './types';
+import { WordToken } from '@/types/types';
 
 interface WordDetailsCardProps {
   token: WordToken | null;
@@ -26,7 +26,7 @@ export function WordDetailsCard({ token }: WordDetailsCardProps) {
   }
 
   return (
-    <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-6 space-y-6">
+    <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-6 space-y-6 mb-4">
       <div className="border-b border-gray-200 dark:border-gray-700 pb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-xl font-bold text-gray-900 dark:text-white">{token.text}</h3>

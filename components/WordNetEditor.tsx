@@ -6,8 +6,8 @@ import Document from '@tiptap/extension-document';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import Placeholder from '@tiptap/extension-placeholder';
-import { WordToken } from './types';
-import { WordNetHighlightExtension, wordHighlightPluginKey } from './wordHighlightPlugin';
+import { WordToken } from '@/types/types';
+import { WordNetHighlightExtension, wordHighlightPluginKey } from '@/services/wordHighlightPlugin';
 
 interface WordNetEditorProps {
   tokens: WordToken[];
@@ -65,8 +65,8 @@ export function WordNetEditor({
           Редактор текста (нажмите на подчёркнутое слово для просмотра связей):
         </span>
         {loading && (
-          <span className="text-xs text-indigo-600 dark:text-indigo-400 animate-pulse">
-            Анализ...
+          <span className="text-sm text-indigo-600 dark:text-indigo-400 animate-pulse">
+            Анализирую...
           </span>
         )}
       </div>

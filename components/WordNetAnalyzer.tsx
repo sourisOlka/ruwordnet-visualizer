@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { WordToken } from './types';
+import { WordToken } from '@/types/types';
 import { WordDetailsCard } from './WordDetailsCard';
-import { MorphAnalyzer } from './MorphAnalyzer';
-import { WordNetJsonService } from './WordNetJsonService';
+import { TextInsightsCard } from './TextInsightsCard';
+import { MorphAnalyzer } from '@/services/MorphAnalyzer';
+import { WordNetJsonService } from '@/services/WordNetJsonService';
 
 const WordNetEditor = dynamic(
   () => import('./WordNetEditor').then((mod) => mod.WordNetEditor),
@@ -45,8 +46,29 @@ export function WordNetAnalyzer() {
           analysisResult.tokens,
           analysisResult.uniqueLemmas
         );
-
         setTokens(enrichedTokens);
+
+        // 3. Автоматически показываем значения первого подходящего слова
+        setSelectedToken((prevSelected) => {
+          // Если пользователь уже кликнул по какому-то слову и оно всё ещё есть в тексте — оставляем его
+          if (prevSelected) {
+            const stillPresent = enrichedTokens.find(
+              (t) =>
+                t.index === prevSelected.index &&
+                t.text === prevSelected.text &&
+                t.entries &&
+                t.entries.length > 0
+            );
+            if (stillPresent) return stillPresent;
+          }
+
+          // Иначе выбираем первое слово, для которого нашлись синсеты в RuWordNet
+          return (
+            enrichedTokens.find(
+              (t) => t.isWord && t.entries && t.entries.length > 0
+            ) ?? null
+          );
+        });
       } catch (err) {
         console.error(err);
         setError('Ошибка при разборе текста или загрузке словарей');
@@ -66,14 +88,16 @@ export function WordNetAnalyzer() {
         onTextChange={setText}
         onSelectToken={setSelectedToken}
       />
+      
 
       {error && (
         <div className="p-4 mb-6 rounded-md bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-sm">
           {error}
         </div>
       )}
-
       <WordDetailsCard token={selectedToken} />
+      <TextInsightsCard tokens={tokens} />
+      
     </div>
   );
 }
